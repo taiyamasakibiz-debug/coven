@@ -1,0 +1,11 @@
+{
+  "name": "create-coven",
+  "version": "0.12.0",
+  "description": "Interactive self-host setup wizard for coven (Cloudflare Workers + D1 + R2) / coven のセルフホスト用セットアップウィザード",
+  "type": "module",
+  "bin": { "create-coven": "bin/create-coven.mjs" },
+  "files": ["bin", "lib"],
+  "engines": { "node": ">=22.12.0" },
+  "license": "Apache-2.0",
+  "private": true
+}

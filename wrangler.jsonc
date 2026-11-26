@@ -1,0 +1,36 @@
+// coven の公開リポ用設定（ローカル開発・Cloudflare Deploy ボタン用）。
+// セルフホストのセットアップウィザード（`npm run setup`）は、`wrangler.example.jsonc` から
+// あなたの環境向けの専用設定ファイル（gitignore 済み）を生成します。
+// Public repository config (for local dev and the Deploy to Cloudflare button).
+// The self-host wizard (`npm run setup`) renders `wrangler.example.jsonc` to a local gitignored config file.
+{
+  "name": "coven",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  // fetch はいつも公開インターネット経由（外の道具の入口から、同じアカウントの内側に取りつげないように）
+  // fetch always goes over the public internet (external tools cannot reach inside your account)
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
+  "d1_databases": [
+    // database_id は書かない（Deploy ボタンで自動作成・ローカル開発は wrangler dev が自動管理）
+    // No database_id here (auto-provisioned by the Deploy button and managed locally by wrangler dev)
+    { "binding": "DB", "database_name": "coven", "migrations_dir": "migrations" }
+  ],
+  // 添付（画像・動画・ファイル）の置き場所 / attachments
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "coven-files" }],
+  // 知らせ係（WebSocket）/ realtime hub (SQLite-backed Durable Object: works on the free plan)
+  "durable_objects": { "bindings": [{ "name": "HUB", "class_name": "Hub" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Hub"] }],
+  // 毎日 4:17（日本時間）に、送らなかった添付を消す / daily cleanup of unsent attachments
+  "triggers": { "crons": ["17 19 * * *"] },
+  // 公開鍵は秘密ではない。プッシュ通知を使う場合は VAPID_PRIVATE_JWK を secret に設定し、公開鍵をここに入れる
+  // The public key is not a secret. To enable push notifications, set VAPID_PRIVATE_JWK as a secret and put the public key here.
+  "vars": {
+    "VAPID_PUBLIC_KEY": ""
+  },
+  // URL は https://<名前>.<サブドメイン>.workers.dev。版ごとのプレビュー URL は出さない
+  // Served at https://<name>.<subdomain>.workers.dev. No per-version preview URLs.
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true }
+}

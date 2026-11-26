@@ -1,0 +1,37 @@
+// coven のセルフホスト用 設定の見本。
+// `npm run setup`（セットアップウィザード）が、この見本から wrangler.selfhost.jsonc を書く（そっちは gitignore 済み・自分用）。
+// __…__ の所がウィザードの埋める場所。手で使うなら、全部書きかえて wrangler.selfhost.jsonc などの名前で保存し、
+//   npx wrangler deploy -c wrangler.selfhost.jsonc
+// で出す。リポジトリの wrangler.jsonc（Deploy ボタン・ローカル開発用）とは別。
+// Template for self-hosting coven. `npm run setup` renders it to wrangler.selfhost.jsonc (gitignored).
+// Fill every __…__ by hand if you use it without the wizard, then: npx wrangler deploy -c wrangler.selfhost.jsonc
+{
+  "name": "__WORKER_NAME__",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  // fetch はいつも公開インターネット経由（外の道具の入口から、同じアカウントの内側に取りつげないように）
+  // fetch always goes over the public internet (external tools cannot reach inside your account)
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
+  "d1_databases": [
+    // database_id は秘密ではない / database_id is not a secret
+    { "binding": "DB", "database_name": "__D1_NAME__", "database_id": "__D1_ID__", "migrations_dir": "migrations" }
+  ],
+  // 添付（画像・動画・ファイル）の置き場所 / attachments
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "__R2_NAME__" }],
+  // 知らせ係（WebSocket）/ realtime hub (SQLite-backed Durable Object: works on the free plan)
+  "durable_objects": { "bindings": [{ "name": "HUB", "class_name": "Hub" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Hub"] }],
+  // 毎日 4:17（日本時間）に、送らなかった添付を消す / daily cleanup of unsent attachments
+  "triggers": { "crons": ["17 19 * * *"] },
+  // 公開鍵は秘密ではない。秘密の鍵 VAPID_PRIVATE_JWK は wrangler secret put で入れる（ウィザードがやる）
+  // The public key is not a secret. VAPID_PRIVATE_JWK goes in via `wrangler secret put` (the wizard does it).
+  "vars": {
+    "VAPID_PUBLIC_KEY": "__VAPID_PUBLIC_KEY__"__VAPID_SUBJECT__
+  },
+  // URL は https://<名前>.<サブドメイン>.workers.dev。版ごとのプレビュー URL は出さない
+  // Served at https://<name>.<subdomain>.workers.dev. No per-version preview URLs.
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true }
+}

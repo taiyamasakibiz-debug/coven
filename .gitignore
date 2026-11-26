@@ -1,0 +1,26 @@
+# deps / build
+node_modules/
+dist/
+.wrangler/
+
+# secrets (トークン・秘密は絶対コミットしない)
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.env
+.env.*
+!.env.example
+*.local
+*.pem
+*.key
+secrets*
+
+# misc
+.DS_Store
+*.log
+.idea/
+.vscode/
+
+# セルフホストのウィザード（自分用の設定と進み具合。リポには入れない）
+wrangler.selfhost.jsonc
+.coven-setup.json

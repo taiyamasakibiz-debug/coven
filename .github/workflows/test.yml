@@ -1,0 +1,35 @@
+# 試し: Linux・Windows で、橋の e2e とキットを動かす（サーバーの試しは Linux・Mac）
+# Mac は分の数え方が10倍なので、main への PR と手で動かしたとき（workflow_dispatch）だけ（2026-11-23）
+name: test
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON((github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.base_ref == 'main')) && '["ubuntu-latest","macos-latest","windows-latest"]' || '["ubuntu-latest","windows-latest"]') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm ci
+        working-directory: bridge
+      - name: 橋のコードの写しがズレていない
+        run: node scripts/sync-bridge-kit.mjs && git diff --exit-code public/bridge-kit
+      - name: キットを動かす（Windows はタスクスケジューラに登録して外すまで）
+        run: node test/kit-local.mjs
+      - name: 橋の e2e（にせのエージェント）
+        run: node bridge/test/e2e.mjs
+      - name: サーバーの試し
+        if: runner.os != 'Windows'
+        run: npm test

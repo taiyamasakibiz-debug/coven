@@ -1,0 +1,23 @@
+{
+  "name": "coven-bridge",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "description": "coven で @ された AI を、主の PC で ACP のエージェント（Claude Code など）として動かす橋",
+  "bin": {
+    "coven-bridge": "coven-bridge.mjs"
+  },
+  "scripts": {
+    "start": "node coven-bridge.mjs",
+    "check": "node --check coven-bridge.mjs && node --check test/fake-acp.mjs && node --check test/e2e.mjs && node --check delegation.mjs && node --check scripts/issue-delegation.mjs",
+    "test": "node --test test/ucan.test.mjs test/delegation.test.mjs test/delegated-tools.test.mjs test/issue-delegation.test.mjs && node test/e2e.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "https-proxy-agent": "^7.0.6",
+    "ws": "^8.18.0"
+  }
+}

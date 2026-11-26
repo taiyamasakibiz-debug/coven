@@ -1,0 +1,498 @@
+/* grimoire — coven の見た目を grimoire デザインシステムに寄せる層。
+   style.css のあとに読む。部品の形は style.css のまま、色・文字・角・縁だけをここで上書きする。
+   - 色: 朝・昼・夕は grimoire の「朝（asa・生成り）」、夜は「夜（yoru・紺）」
+   - 文字: 大見出し Instrument Serif / 中見出し EB Garamond＋しっぽり明朝 / 本文 Klee One /
+           章ラベル・時刻 Cinzel / ロゴ Fraunces イタリック / コードだけ JetBrains Mono
+   - 角はほとんど立てる（3px）。丸いのは名札・チップ・アバターだけ
+   - 光（gold）は 主ボタン・送る・いまの場所の印 にだけ。紫の ✦（spark）は印とフォーカスだけ
+   - AI の発言は「まどわく」（FF のウィンドウの二重の縁） */
+
+@property --gold          { syntax: '<color>'; inherits: true; initial-value: #8A5C14; }
+@property --on-gold       { syntax: '<color>'; inherits: true; initial-value: #FAF6EE; }
+@property --ground-deep   { syntax: '<color>'; inherits: true; initial-value: #E5DAC6; }
+@property --surface-raised{ syntax: '<color>'; inherits: true; initial-value: #FFFFFF; }
+@property --rule-strong   { syntax: '<color>'; inherits: true; initial-value: #9C917E; }
+@property --wood          { syntax: '<color>'; inherits: true; initial-value: #7E5330; }
+@property --kuro          { syntax: '<color>'; inherits: true; initial-value: #2E3550; }
+
+/* ---- 朝（asa）: 朝・昼・夕のもと ---- */
+:root,
+:root[data-theme="morning"],
+:root[data-theme="day"],
+:root[data-theme="evening"] {
+  --ground: #F2EBDD;
+  --ground-deep: #E5DAC6;
+  --surface: #FAF6EE;
+  --surface-raised: #FFFFFF;
+  --ink: #1A2034;
+  --ink-soft: #5B5D69;
+  --rule: #D6CBB6;
+  --rule-strong: #9C917E;
+  --mine: #E9E0CD;
+  --glow: #F1DDAE;
+  --haze: #EAE2D2;
+  --sky-far: #E5DAC6;
+  --gold: #8A5C14;
+  --on-gold: #FAF6EE;
+  --spark: #7A4FD0;
+  --spark-soft: #ECE4F8;
+  --crayon: #B4432B;
+  --crayon-soft: #F6DDD4;
+  --on-accent: #FAF6EE;
+  --link: #2E3550;
+  --leaf: #3F6B3A;
+  --leaf-soft: #DDE8D4;
+  --lamp: #C99636;
+  --kraft: #E3D2B2;
+  --wood: #7E5330;
+  --kuro: #2E3550;
+
+  --shadow-room: 0 1px 0 rgba(26, 32, 52, .06), 0 12px 28px -18px rgba(26, 32, 52, .45);
+  --shadow-lamp: 0 0 0 1px rgba(138, 92, 20, .35), 0 0 18px -2px rgba(226, 170, 80, .65);
+  --shadow-window: inset 0 0 0 1px #1A2034, inset 0 0 0 3px #FAF6EE, inset 0 0 0 4px #D6CBB6, 0 12px 28px -18px rgba(26, 32, 52, .45);
+  --shadow-glow: 0 0 0 1px rgba(138, 92, 20, .25), 0 0 24px -6px rgba(226, 170, 80, .55);
+
+  --font-ui: "Klee One", "Noto Sans JP", "Hiragino Sans", "Yu Gothic UI", sans-serif;
+  --font-hand: "Klee One", "Hiragino Maru Gothic ProN", "Yu Gothic", serif;
+  --font-display: "Instrument Serif", "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif;
+  --font-serif: "EB Garamond", "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif;
+  --font-label: "Cinzel", "Shippori Mincho", "Hiragino Mincho ProN", Georgia, serif;
+  --font-sign: "Fraunces", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+
+  --radius-paper: 3px;
+  --radius-sm: 3px;
+  --radius-md: 6px;
+  --radius-bubble: 3px;
+
+  transition-property: --ground, --surface, --ink, --ink-soft, --rule, --mine, --glow, --haze, --sky-far,
+    --spark, --spark-soft, --crayon, --crayon-soft, --on-accent, --link, --leaf, --leaf-soft, --lamp, --kraft,
+    --gold, --on-gold, --ground-deep, --surface-raised, --rule-strong, --wood, --kuro;
+}
+
+/* 夕は、朝の地に少しだけ夕日の色を混ぜる */
+:root[data-theme="evening"] {
+  --ground: #F0E5D6;
+  --glow: #EFC9A0;
+  --mine: #E8DBC8;
+}
+
+/* ---- 夜（yoru）: 紺の夜とクリームの紙 ---- */
+:root[data-theme="night"] {
+  --ground: #131726;
+  --ground-deep: #0C0F19;
+  --surface: #1B2033;
+  --surface-raised: #252B42;
+  --ink: #EFE6D4;
+  --ink-soft: #CFC6B2;
+  --rule: #343B52;
+  --rule-strong: #6B6A73;
+  --mine: #252B42;
+  --glow: #4A3E25;
+  --haze: #222840;
+  --sky-far: #0C0F19;
+  --gold: #E2BB72;
+  --on-gold: #131726;
+  --spark: #B39AF0;
+  --spark-soft: #2A2548;
+  --crayon: #EE8A6E;
+  --crayon-soft: #3D2622;
+  --on-accent: #131726;
+  --link: #9AA6DA;
+  --leaf: #9DBB86;
+  --leaf-soft: #1F3324;
+  --lamp: #E2BB72;
+  --kraft: #3A3324;
+  --wood: #B9875A;
+  --kuro: #9AA6DA;
+
+  --scrim: rgba(6, 8, 14, .62);
+  --shadow-room: 0 1px 0 rgba(0, 0, 0, .4), 0 12px 32px -16px rgba(0, 0, 0, .75);
+  --shadow-lamp: 0 0 0 1px rgba(226, 187, 114, .4), 0 0 20px -2px rgba(226, 187, 114, .5);
+  --shadow-window: inset 0 0 0 1px #EFE6D4, inset 0 0 0 3px #1B2033, inset 0 0 0 4px #343B52, 0 12px 32px -16px rgba(0, 0, 0, .7);
+  --shadow-glow: 0 0 0 1px rgba(226, 187, 114, .35), 0 0 28px -4px rgba(226, 187, 114, .45);
+}
+
+/* ---- 基本 ---- */
+body { font-size: 16px; line-height: 28px; font-feature-settings: normal; }
+
+/* 部屋の光だまり: 朝の窓の光（gold）を、ほんのり */
+.glow { opacity: .55; }
+.glow-b { opacity: .32; }
+[data-theme="night"] .glow { opacity: .5; }
+[data-theme="night"] .glow-b { opacity: .28; }
+
+/* ---- 印 ✦ ---- */
+.sign::after {
+  content: "✦";
+  display: inline-block;
+  margin-left: .12em;
+  font-family: var(--font-ui);
+  font-style: normal;
+  font-weight: 400;
+  font-size: .42em;
+  vertical-align: top;
+  transform: translateY(.1em);
+  color: var(--spark);
+}
+
+/* ---- ボタン（Klee One の手書きの声・角は 3px） ---- */
+.btn {
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 0 0 1px var(--rule-strong);
+  font-family: var(--font-hand);
+  font-weight: 600;
+  font-size: 15px;
+  transition: box-shadow .3s ease, background-color .3s ease;
+}
+.btn:hover:not(:disabled) { background: var(--surface-raised); }
+
+.btn-primary,
+.btn-leaf {
+  background: var(--gold);
+  box-shadow: none;
+  color: var(--on-gold);
+}
+.btn-primary:hover:not(:disabled),
+.btn-leaf:hover:not(:disabled) { background: var(--gold); filter: none; box-shadow: var(--shadow-glow); }
+
+.btn-danger { box-shadow: inset 0 0 0 1px var(--crayon); color: var(--crayon); }
+.btn-danger:hover:not(:disabled) { background: var(--crayon-soft); }
+
+.btn-small { font-size: 14px; }
+.btn-link { font-family: var(--font-ui); font-weight: 400; }
+
+.icon-btn { border-radius: var(--radius-sm); }
+.icon-btn:hover { background: var(--surface-raised); }
+
+.input {
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  box-shadow: inset 0 0 0 1px var(--rule-strong);
+}
+[data-theme="night"] .input { background: var(--ground-deep); }
+
+.label {
+  font-family: var(--font-label);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  color: var(--ink-soft);
+}
+
+.ai-tag {
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 1px var(--rule);
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .08em;
+}
+
+/* ---- 入る画面: 額縁（金の角）と大きな看板 ---- */
+.gate-inner { max-width: 460px; padding-top: 6vh; }
+
+.window {
+  position: relative;
+  min-height: 0;
+  margin: var(--space-3) var(--space-4) 0;
+  padding: 56px var(--space-5) 40px;
+  background: var(--ground-deep);
+  border-radius: 0;
+  outline: 1px solid var(--rule);
+  outline-offset: -10px;
+}
+.window::before,
+.window::after {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border: 0 solid var(--gold);
+}
+.window::before { top: 6px; left: 6px; border-top-width: 1px; border-left-width: 1px; }
+.window::after { right: 6px; bottom: 6px; border-right-width: 1px; border-bottom-width: 1px; }
+
+.window .sign { font-size: 64px; line-height: 1; letter-spacing: -.01em; }
+
+.gate-sub {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  line-height: 1.6;
+  letter-spacing: .12em;
+  color: var(--ink-soft);
+}
+
+.card {
+  border-radius: 0;
+  background: var(--surface);
+  box-shadow: var(--shadow-window);
+  padding: var(--space-5) var(--space-5) 28px;
+}
+.card-title {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 22px;
+  line-height: 32px;
+}
+.card .btn-primary { min-height: 48px; font-size: 16px; }
+
+.gate-hint { font-size: 13px; line-height: 22px; }
+.gate-hint.is-strong { border-radius: var(--radius-sm); }
+
+/* ---- 左端: ワークスペースの列 ---- */
+.rail { background: var(--ground-deep); }
+
+.ws-item { border-radius: var(--radius-sm); }
+.ws-item.is-current { box-shadow: var(--shadow-lamp), inset 0 0 0 1px var(--gold); }
+.ws-item.is-add { box-shadow: inset 0 0 0 1px var(--rule-strong); border-radius: var(--radius-sm); }
+
+/* ---- サイドバー ---- */
+.sidebar { background: color-mix(in srgb, var(--ground-deep) 45%, transparent); }
+
+.side-window { padding: 20px var(--space-4) var(--space-2); }
+.side-window .sign { font-size: 30px; line-height: 34px; }
+
+.ws-name { font-family: var(--font-serif); font-size: 16px; letter-spacing: .04em; border-radius: var(--radius-sm); }
+
+.side-head h2 {
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.side-head h2 .jp { margin-left: .5em; letter-spacing: .1em; text-transform: none; }
+
+.side-add {
+  border-radius: var(--radius-sm);
+  font-family: var(--font-hand);
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.side-item { border-radius: var(--radius-sm); font-size: 15px; }
+.side-item:hover { background: var(--haze); }
+/* いまの部屋: 面は一段手前、左に gold の ✦ の印（色だけに頼らない） */
+.side-item.is-current {
+  background: var(--surface-raised);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+.side-item.is-current .side-ico { color: var(--gold); }
+
+.side-empty { font-size: 13px; }
+
+.me-btn { border-radius: var(--radius-sm); }
+
+/* ---- まんなか: 部屋の見出し ---- */
+.room-head { min-height: 68px; padding: var(--space-2) var(--space-5); }
+
+.room-name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 24px;
+  line-height: 32px;
+  letter-spacing: .02em;
+}
+
+.room-topic {
+  font-family: var(--font-serif);
+  font-size: 13px;
+  line-height: 20px;
+  letter-spacing: .1em;
+}
+
+.faces { border-radius: var(--radius-pill); }
+.faces-more { font-family: var(--font-label); font-size: 12px; }
+
+/* ---- 発言 ---- */
+.msg { border-radius: var(--radius-sm); }
+.msg.is-start { margin-top: 20px; }
+
+/* 日付の区切り: Cinzel の碑文と、左右の細い罫 */
+.msg[data-day]::before {
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .16em;
+  background:
+    linear-gradient(var(--rule), var(--rule)) left 50% / calc(50% - 110px) 1px no-repeat,
+    linear-gradient(var(--rule), var(--rule)) right 50% / calc(50% - 110px) 1px no-repeat;
+}
+
+.msg-name { font-size: 15px; }
+
+.msg-time {
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .1em;
+}
+
+.msg-text {
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 28px;
+}
+
+/* ほかの人: 紙の面に細い罫。角は立てる */
+.msg:not(.mine) .msg-text {
+  padding: 9px 16px;
+  border-radius: var(--radius-bubble);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+
+/* AI: まどわく（FF のウィンドウの二重の縁） */
+.msg.is-ai:not(.mine) .msg-text {
+  padding: 12px 18px;
+  box-shadow: var(--shadow-window);
+}
+.msg.is-ai .msg-name::before {
+  content: "✦";
+  margin-right: 4px;
+  color: var(--spark);
+  font-size: 11px;
+  vertical-align: 2px;
+}
+
+/* じぶん: 一段沈めた面 */
+.msg.mine .msg-text {
+  padding: 9px 16px;
+  border-radius: var(--radius-bubble);
+  background: var(--mine);
+}
+
+.code-inline { border-radius: var(--radius-sm); background: var(--haze); }
+.code-block {
+  border-radius: var(--radius-md);
+  background: var(--ground-deep);
+  box-shadow: inset 0 0 0 1px var(--rule);
+  padding: var(--space-3) var(--space-4);
+}
+
+.mention { border-radius: var(--radius-pill); font-family: var(--font-ui); }
+
+.msg-quote { font-family: var(--font-serif); font-size: 13px; letter-spacing: .02em; }
+
+.rx { border-radius: var(--radius-pill); }
+.rx-count { font-family: var(--font-label); }
+.msg-thread { border-radius: var(--radius-sm); font-family: var(--font-hand); font-weight: 600; }
+.msg-tools { border-radius: var(--radius-sm); }
+.tool { border-radius: var(--radius-sm); }
+
+.load-more, .jump-new { border-radius: var(--radius-sm); font-family: var(--font-hand); font-weight: 600; }
+.jump-new { background: var(--surface); box-shadow: var(--shadow-window); color: var(--ink); }
+
+.empty { font-family: var(--font-serif); font-size: 15px; letter-spacing: .04em; }
+.empty-window {
+  border-radius: 0;
+  background: var(--ground-deep);
+  outline: 1px solid var(--gold);
+  outline-offset: -6px;
+}
+
+/* ---- 入力欄: まどわく ---- */
+.dock { background: transparent; }
+
+.field textarea {
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-window);
+  padding: 12px 16px;
+  font-family: var(--font-ui);
+}
+.field textarea:focus-visible { outline: 2px solid var(--spark); outline-offset: 3px; }
+
+.send {
+  border-radius: var(--radius-sm);
+  background: var(--gold);
+  color: var(--on-gold);
+  transition: box-shadow .3s ease;
+}
+.send:hover:not(:disabled) { box-shadow: var(--shadow-glow); }
+
+.attach-btn { border-radius: var(--radius-sm); }
+
+.replying, .notice.is-error { border-radius: var(--radius-sm); }
+
+.suggest { border-radius: var(--radius-sm); box-shadow: var(--shadow-window); padding: 6px; }
+.suggest-item { border-radius: var(--radius-sm); }
+.suggest-item[aria-selected="true"] { background: var(--surface-raised); }
+
+.gate-tag { border-radius: var(--radius-pill); font-family: var(--font-label); letter-spacing: .06em; }
+
+/* ---- 許可カード: まどわく＋金の光 ---- */
+.permit { border-radius: var(--radius-sm); box-shadow: var(--shadow-window); }
+.permit-title { font-family: var(--font-serif); }
+
+/* ---- 右のパネル・小窓 ---- */
+.panel { background: var(--surface); }
+.panel-head { min-height: 68px; }
+.panel-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 22px;
+  line-height: 30px;
+  letter-spacing: .02em;
+}
+.panel-sub { font-family: var(--font-serif); font-size: 13px; letter-spacing: .06em; }
+
+.sec-title {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 26px;
+  letter-spacing: .02em;
+}
+.sec-note { font-size: 13px; line-height: 22px; }
+
+.dialog {
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-window);
+  padding: 28px;
+}
+.dialog-title { font-family: var(--font-serif); font-weight: 600; font-size: 20px; line-height: 28px; }
+
+.toast { border-radius: var(--radius-sm); box-shadow: var(--shadow-window); }
+
+.inbox-item, .result, .agent-card, .row { border-radius: var(--radius-sm); }
+.state-pill { font-family: var(--font-label); letter-spacing: .06em; }
+
+/* コードの道具は JetBrains Mono のまま（.mono・トークン・コマンド）。
+   それ以外で mono だった時刻や数は Cinzel に */
+.inbox-where, .msg-thread-when { font-family: var(--font-label); letter-spacing: .06em; }
+
+@media (max-width: 759.98px) {
+  .room-head { padding: var(--space-2) var(--space-3); min-height: 60px; }
+  .room-name { font-size: 21px; line-height: 28px; }
+  .window .sign { font-size: 52px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn, .send { transition: none; }
+}
+
+/* 入る画面: 看板の額縁と、カードのまどわくを少し離す（FF のウィンドウが2枚） */
+.gate .card { margin-top: var(--space-4); }
+.card .btn-primary + p, .card .btn + p { margin-top: var(--space-3); }
+
+/* スマホの引き出し（ハンバーガーメニュー）: 透け感は残して、後ろをぼかして読みやすく */
+@media (max-width: 759.98px) {
+  .sidebar {
+    background: color-mix(in srgb, var(--ground) 78%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(1.2);
+    backdrop-filter: blur(18px) saturate(1.2);
+    box-shadow: inset -1px 0 0 var(--rule), var(--shadow-room);
+  }
+  .scrim {
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+  }
+}
+/* ぼかしが効かないブラウザでは、透けさせずにふつうの地にする */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media (max-width: 759.98px) { .sidebar { background: var(--ground); } }
+}

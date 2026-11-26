@@ -1,0 +1,3 @@
+# 橋のキットの材料は、どの OS で checkout しても LF のまま（キットを作るのは Worker。Windows 用の CRLF はそこで付ける）
+public/bridge-kit/* text eol=lf
+bridge/*.mjs text eol=lf

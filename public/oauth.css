@@ -1,0 +1,54 @@
+/* OAuth の許可の画面（/authorize）。スクリプトなしの1枚。色は style.css の :root と同じ */
+:root {
+  --ground: #F6F0E2;
+  --surface: #FFFCF5;
+  --ink: #2A2620;
+  --ink-soft: #675B47;
+  --rule: #E4DAC6;
+  --spark: #7244C8;
+  --spark-soft: #ECE4F8;
+  --on-accent: #FFFFFF;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: var(--ground);
+  color: var(--ink);
+  font: 16px/1.7 "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", system-ui, sans-serif;
+}
+.card {
+  width: 100%;
+  max-width: 440px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 1px 0 rgba(60, 40, 20, .08), 0 8px 18px -10px rgba(60, 40, 20, .45);
+}
+h1 { font-size: 20px; margin: 0 0 12px; }
+p { margin: 0 0 12px; }
+.note { color: var(--ink-soft); font-size: 14px; }
+code { font-family: "JetBrains Mono", ui-monospace, Menlo, monospace; font-size: 14px; }
+fieldset { border: 1px solid var(--rule); border-radius: 12px; padding: 8px 12px; margin: 0 0 12px; }
+legend { padding: 0 4px; font-weight: 600; }
+.choice { display: flex; gap: 8px; align-items: center; padding: 6px 0; cursor: pointer; }
+.choice small { color: var(--ink-soft); }
+.row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.btn {
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 20px;
+  background: var(--spark);
+  color: var(--on-accent);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn.ghost { background: var(--spark-soft); color: var(--spark); }

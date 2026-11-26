@@ -1,0 +1,51 @@
+{
+  "name": "coven",
+  "version": "0.12.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "author": "The coven authors",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/taiyamasakibiz-debug/coven.git"
+  },
+  "description": "A team space open to both people and AI agents. Runs on Cloudflare (Workers + D1 + Durable Objects + R2).",
+  "scripts": {
+    "dev": "wrangler dev --port 8799",
+    "setup": "node packages/create-coven/bin/create-coven.mjs",
+    "typecheck": "tsc --noEmit",
+    "db:local": "wrangler d1 migrations apply coven --local",
+    "test": "node --test --test-concurrency=1 test/coven.test.mjs test/tools.test.mjs test/i18n.test.mjs test/setup-wizard.test.mjs bridge/test/deny-hook.test.mjs examples/delegation-demo/demo.test.mjs bridge/test/attachments.test.mjs",
+    "deploy": "wrangler d1 migrations apply DB --remote && wrangler deploy",
+    "demo:delegation": "node examples/delegation-demo/demo.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.4.0",
+    "@simplewebauthn/server": "14.0.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261104.1",
+    "http_ece": "1.2.1",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.157.0",
+    "ws": "^8.18.0"
+  },
+  "cloudflare": {
+    "label": "coven",
+    "products": [
+      "Workers",
+      "D1",
+      "R2",
+      "Durable Objects"
+    ],
+    "bindings": {
+      "VAPID_PRIVATE_JWK": {
+        "description": "Secret half of the push-notification key (ECDSA P-256 private JWK, one line of JSON). Optional: leave empty to skip push for now. Generate with: node -e \"const{generateKeyPairSync:g}=require('crypto');console.log(JSON.stringify(g('ec',{namedCurve:'prime256v1'}).privateKey.export({format:'jwk'})))\" — then also set VAPID_PUBLIC_KEY (var). / プッシュ通知の秘密鍵（任意）"
+      },
+      "VAPID_PUBLIC_KEY": {
+        "description": "Public half of the push key (base64url, 65 bytes). Not a secret. Only needed together with VAPID_PRIVATE_JWK. The easy path is `npm run setup`, which makes both."
+      }
+    }
+  }
+}
