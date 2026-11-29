@@ -99,7 +99,8 @@ node bridge/scripts/issue-delegation.mjs issue \
   - いまのファイルの `root` が別の鍵なら書かない。権限がゆるい・リンクのファイルにも書かない
 - 秘密鍵は、画面・委任状のファイル・リポジトリのどこにも出ない。鍵とファイルをリポジトリの中に置かない
 - 本番用の鍵は、Mac の Keychain に入れる予定。まだ作っていない（今後の課題）。`keygen` は今のところファイル（`owner.pem`）に置くだけ。ファイルの PEM は開発用だけ
-- Windows では、POSIX の権限を前提にしたテストを飛ばす（`skip`）。鍵ファイルの 600・700 は Windows には無いため
+- Windows には 600・700 が無いので、かわりに ACL を `icacls` で確かめる。Everyone・Users・Authenticated Users などに許可があるフォルダ・ファイルは、鍵も委任状も使わない（確かめられないときも使わない）。持ち主（owner）までは見ていない
+- Windows では、POSIX の権限を前提にしたテスト（`test/issue-delegation.test.mjs` など）は飛ばす（`skip`）
 - ワークスペースや部屋をまたぐ委任・くろからの再委任は、まだ（次の段）
 
 ## Hermes のコマンドを毎回カードにする（`hermes/`・2026-11-20 から）

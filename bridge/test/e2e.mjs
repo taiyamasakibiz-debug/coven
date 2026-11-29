@@ -18,6 +18,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildPrompt, checkUrl, judgeCall, looksFromOwner, modeStillSafe, permissionDetail, pickOutcome, planMode, realCommand, sessionKey, sessionParams, toolsServer, tooLongToJudge, windowsAclLoose } from '../coven-bridge.mjs';
 import { hookAnswer } from '../hermes/hook-answer.mjs';
+import { loadDelegations } from '../delegation.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const PORT = 8802;
@@ -717,7 +718,17 @@ async function main() {
     if (!callerDid) throw new Error('呼んだ人の did が読めなかった');
     issueCli('issue', '--caller-id', guest.id, '--aud', callerDid, '--channel', room, '--hours', '1',
       '--key', join(keys, 'owner.pem'), '--out', join(home, '.coven-bridge', 'delegations.json'));
-    bridge = await startBridge({ HOME: home, COVEN_INBOX: 'on' });
+    // Windows の homedir() は HOME ではなく USERPROFILE を見る
+    // 委任状の ACL を本物の icacls で確かめる（Windows だけ。ゆるめたら読まない・戻したら読む）
+    if (WIN) {
+      const dlg = join(home, '.coven-bridge', 'delegations.json');
+      check(11, 'Windows: 出したばかりの委任状は読める', loadDelegations(dlg).ok, loadDelegations(dlg).why.join());
+      execFileSync('icacls', [dlg, '/grant', '*S-1-1-0:(R)'], { stdio: 'ignore' });
+      check(11, 'Windows: Everyone が読める委任状は読まない', !loadDelegations(dlg).ok);
+      execFileSync('icacls', [dlg, '/remove:g', '*S-1-1-0'], { stdio: 'ignore' });
+      check(11, 'Windows: 戻したら読める', loadDelegations(dlg).ok);
+    }
+    bridge = await startBridge({ HOME: home, USERPROFILE: home, COVEN_INBOX: 'on' });
     const m22 = await say(guest, '@kuro にじゅうさん #hermes');
     await owner.api('POST', `/api/calls/${m22.calls[0].id}/approve`);
     const c22 = await waitCard(m22);

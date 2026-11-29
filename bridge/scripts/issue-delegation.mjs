@@ -7,6 +7,7 @@
 //
 // 設計方針（既定24時間・単一チャンネル限定）:
 // - 秘密鍵は ~/.coven-bridge/keys/（フォルダ 700・鍵 600）にだけ置く。画面・ログ・委任状のファイルには出さない
+//   Windows には 700・600 が無いので、ACL が本人（と SYSTEM・管理者）より広くないことを確かめる
 // - 委任状は 主 → 呼んだ人 の根 1 枚。cmd=/coven/agent/run・部屋は 1 つだけ・許可は ask だけ・期限は 24 時間まで
 // - aud は呼んだ人の did。欄の did と同じにして、橋の宛先チェック（#101）と合わせる
 // - ワークスペースや部屋をまたぐ委任・再委任は、次の段
@@ -21,11 +22,18 @@ import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { didOfPrivateKey, publicKeyFromDid, signDelegation } from '../ucan.mjs';
-import { DEFAULT_PATH, RUN_CMD, loadDelegations } from '../delegation.mjs';
+import { DEFAULT_PATH, RUN_CMD, loadDelegations, windowsAclProblem } from '../delegation.mjs';
 
 export const MAX_HOURS = 24;
 export const DEFAULT_KEYS_DIR = join(homedir(), '.coven-bridge', 'keys');
 const getuid = typeof process.getuid === 'function' ? () => process.getuid() : null;
+const WIN = process.platform === 'win32';
+
+// Windows は権限の数字のかわりに ACL を見る。ゆるい・確かめられないなら断る（勝手に直さない）
+function checkAcl(path, what) {
+  const loose = windowsAclProblem(path);
+  if (loose) throw new Error(`${what}の権限がゆるい（${loose}）。本人だけが触れる場所にしてね: ${path}`);
+}
 
 // リンクを開かない印。POSIX で無いなら、黙ってリンクを通さずに断る（Windows はもともと無い）
 function nofollow() {
@@ -42,6 +50,7 @@ function checkParentDir(dir, what) {
   const st = lstatSync(dir);
   if (st.isSymbolicLink() || !st.isDirectory()) throw new Error(`${what}が、ふつうのフォルダじゃない（リンクなど）: ${dir}`);
   if (getuid && st.uid !== getuid()) throw new Error(`${what}が、自分のものじゃない: ${dir}`);
+  if (WIN) return checkAcl(dir, what);
   if ((st.mode & 0o022) !== 0) throw new Error(`${what}の権限がゆるい（${(st.mode & 0o777).toString(8)}。ほかの人が書ける）。700 か 755 にしてね: ${dir}`);
 }
 
@@ -54,6 +63,7 @@ function ensurePrivateDir(dir) {
   if (st.isSymbolicLink() || !st.isDirectory()) throw new Error(`鍵のフォルダが、ふつうのフォルダじゃない（リンクなど）: ${dir}`);
   if (getuid && st.uid !== getuid()) throw new Error(`鍵のフォルダが、自分のものじゃない: ${dir}`);
   // ゆるければ断る（勝手に直さない。直すのは主）
+  if (WIN) return checkAcl(dir, '鍵のフォルダ');
   if ((st.mode & 0o077) !== 0) throw new Error(`鍵のフォルダの権限がゆるい（${(st.mode & 0o777).toString(8)}）。700 にしてね: ${dir}`);
   if ((st.mode & 0o700) !== 0o700) throw new Error(`鍵のフォルダの権限が足りない（${(st.mode & 0o777).toString(8)}）。700 にしてね: ${dir}`);
 }
@@ -93,7 +103,10 @@ function readPrivate(path, what) {
     const st = fstatSync(fd);
     if (!st.isFile()) throw new Error(`${what}が、ふつうのファイルじゃない（リンクなど）: ${path}`);
     if (getuid && st.uid !== getuid()) throw new Error(`${what}が、自分のものじゃない: ${path}`);
-    if ((st.mode & 0o077) !== 0) throw new Error(`${what}の権限がゆるい（${(st.mode & 0o777).toString(8)}）。600 にしてね: ${path}`);
+    if (WIN) {
+      if (lstatSync(path).isSymbolicLink()) throw new Error(`${what}が、ふつうのファイルじゃない（リンクなど）: ${path}`);
+      checkAcl(path, what);
+    } else if ((st.mode & 0o077) !== 0) throw new Error(`${what}の権限がゆるい（${(st.mode & 0o777).toString(8)}）。600 にしてね: ${path}`);
     return readFileSync(fd, 'utf8');
   } finally { closeSync(fd); }
 }

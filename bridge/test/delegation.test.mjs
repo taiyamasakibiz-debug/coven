@@ -6,7 +6,7 @@ import { chmodSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { generateKeyPair, signDelegation } from '../ucan.mjs';
-import { RUN_CMD, checkDelegation, judgeDelegation, loadDelegations } from '../delegation.mjs';
+import { RUN_CMD, checkDelegation, judgeDelegation, loadDelegations, windowsAclProblem } from '../delegation.mjs';
 
 const NOW = 1_800_000_000;
 const H = 3600;
@@ -245,3 +245,29 @@ test('checkDelegation: ファイルが無いときも、読むだけに落ちて
   assert.equal(logs.length, 1);
   assert.ok(!/\n/.test(logs[0]));
 }));
+
+// ---------------------------------------------------------------- Windows の権限（icacls /save の SDDL。どの OS でも動かせる）
+
+// icacls /save の中身は「名前の行」と「SDDL の行」
+const saved = (sddl) => () => `delegations.json\r\n${sddl}\r\n`;
+const MINE = 'D:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;FA;;;S-1-5-21-111-222-333-1001)';
+
+test('Windows の権限: 本人・SYSTEM・Administrators だけなら通る', () => {
+  assert.equal(windowsAclProblem('x', saved(MINE)), null);
+});
+
+test('Windows の権限: Everyone・Users・Authenticated Users などに許可があれば断る（表示の言語に頼らない）', () => {
+  for (const who of ['WD', 'BU', 'AU', 'AN', 'BG', 'IU', 'DU', 'S-1-1-0', 'S-1-5-11', 'S-1-5-32-545']) {
+    assert.match(String(windowsAclProblem('x', saved(`${MINE}(A;;0x1200a9;;;${who})`))), /ほかの人/, `${who} が通った`);
+  }
+  assert.match(String(windowsAclProblem('x', saved('D:NO_ACCESS_CONTROL'))), /ほかの人/);
+});
+
+test('Windows の権限: 拒否の行は許可と数えない', () => {
+  assert.equal(windowsAclProblem('x', saved(`${MINE}(D;;FA;;;WD)`)), null);
+});
+
+test('Windows の権限: 確かめられないときは通さない', () => {
+  assert.match(String(windowsAclProblem('x', () => { throw new Error('no icacls'); })), /確かめられない/);
+  assert.match(String(windowsAclProblem('x', () => '')), /確かめられない/);
+});
