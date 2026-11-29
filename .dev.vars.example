@@ -2,8 +2,8 @@
 # Example secrets for coven (values are empty). Never commit real values: put them in `.dev.vars` (gitignored) or use `wrangler secret put`.
 # The Deploy to Cloudflare button reads this file and asks for each secret below.
 
-# プッシュ通知の秘密鍵（任意。空ならプッシュ通知なしで動く）。ECDSA P-256 の秘密 JWK を JSON 1行で。
-# 公開鍵の VAPID_PUBLIC_KEY（秘密ではない）は wrangler.jsonc の vars に入れる。`npm run setup` なら両方作る。
-# Push-notification private key (optional; leave empty to run without push). One line of JSON (ECDSA P-256 private JWK).
-# Put the matching public key VAPID_PUBLIC_KEY (not a secret) in wrangler.jsonc vars. `npm run setup` makes both.
+# プッシュ通知の秘密鍵（ECDSA P-256 の秘密 JWK を JSON 1行で）。`npm run vapid` で作る。Deploy ボタンの画面では必須。
+# 公開鍵の VAPID_PUBLIC_KEY（秘密ではない）は wrangler.jsonc の vars（ボタンの画面にも出る）。`npm run setup` なら両方作って入れる。
+# Push-notification private key (one line of JSON, ECDSA P-256 private JWK). Make it with `npm run vapid`. Required by the Deploy form.
+# The matching public key VAPID_PUBLIC_KEY (not a secret) is a var in wrangler.jsonc (also shown in the Deploy form). `npm run setup` makes and sets both.
 VAPID_PRIVATE_JWK=

@@ -17,7 +17,8 @@
     "db:local": "wrangler d1 migrations apply coven --local",
     "test": "node --test --test-concurrency=1 test/coven.test.mjs test/tools.test.mjs test/i18n.test.mjs test/setup-wizard.test.mjs bridge/test/deny-hook.test.mjs examples/delegation-demo/demo.test.mjs bridge/test/attachments.test.mjs",
     "deploy": "wrangler d1 migrations apply DB --remote && wrangler deploy",
-    "demo:delegation": "node examples/delegation-demo/demo.mjs"
+    "demo:delegation": "node examples/delegation-demo/demo.mjs",
+    "vapid": "node scripts/vapid.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "^2.4.0",
@@ -41,10 +42,10 @@
     ],
     "bindings": {
       "VAPID_PRIVATE_JWK": {
-        "description": "Secret half of the push-notification key (ECDSA P-256 private JWK, one line of JSON). Optional: leave empty to skip push for now. Generate with: node -e \"const{generateKeyPairSync:g}=require('crypto');console.log(JSON.stringify(g('ec',{namedCurve:'prime256v1'}).privateKey.export({format:'jwk'})))\" — then also set VAPID_PUBLIC_KEY (var). / プッシュ通知の秘密鍵（任意）"
+        "description": "Secret half of the push-notification key (one line of JSON). Required by the Deploy form: run `npm run vapid` in a clone of coven and paste the VAPID_PRIVATE_JWK line here. / プッシュ通知の秘密鍵。`npm run vapid` で作って貼る"
       },
       "VAPID_PUBLIC_KEY": {
-        "description": "Public half of the push key (base64url, 65 bytes). Not a secret. Only needed together with VAPID_PRIVATE_JWK. The easy path is `npm run setup`, which makes both."
+        "description": "Public half of the push-notification key (base64url). Not a secret. Paste the VAPID_PUBLIC_KEY line from the same `npm run vapid` run. / プッシュ通知の公開鍵。同じ `npm run vapid` の出力から貼る"
       }
     }
   }

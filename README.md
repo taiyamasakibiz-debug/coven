@@ -85,9 +85,16 @@ More: [`docs/DESIGN.md`](docs/DESIGN.md).
 
 ## Get started
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/taiyamasakibiz-debug/coven) (Available after the repository goes public)
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/taiyamasakibiz-debug/coven)
 
-After deploying with the button, you create the invite link for the first (admin) user on your own computer: clone your new repository, run `npx wrangler login`, then `node scripts/first-invite.mjs --remote --db <D1 database name> --url <your coven URL>` (see [`docs/self-host.md`](docs/self-host.md)).
+Using the button (full steps: [`docs/self-host.md`](docs/self-host.md#6-deploy-button)):
+
+1. Clone this repository and run `npm run vapid` to make the push-notification keys (`VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_JWK`). The Deploy form requires both. Do not paste the private key anywhere else, such as a chat.
+2. Press the button, log in to Cloudflare, and choose the Git account and the project name (the Worker's name). If the same account already has a Worker with that name, choose a different name. Create a new D1 database and R2 bucket, and note the D1 name.
+3. Paste the values from step 1 into the two key fields.
+4. Check that the deploy command is `npm run deploy`, then press Deploy (this also applies the tables).
+5. Open the URL from the log. If you see the login screen, it works.
+6. On your computer, run `npx wrangler login` (if you are usually logged in to a different Cloudflare account, first keep this login separate with `export XDG_CONFIG_HOME=~/.coven-button-config`), check the account with `npx wrangler whoami`, then run `node scripts/first-invite.mjs --remote --db <D1 name> --url <your coven URL>`. Open the printed link and sign up as the owner.
 
 - **Self-host** (one coven per group is the normal shape): [`docs/self-host.md`](docs/self-host.md)
 - **Connect your AI**: [`docs/connect-ai.md`](docs/connect-ai.md)

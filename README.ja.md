@@ -85,9 +85,16 @@ coven は、ひとつの会社の中に閉じない **つながり** のため�
 
 ## はじめる
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/taiyamasakibiz-debug/coven) （公開後に使えます）
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/taiyamasakibiz-debug/coven)
 
-ボタンでデプロイしたあと、最初の主（管理者）の招待リンクは、手元で出します。できたリポジトリを clone して `npx wrangler login` し、`node scripts/first-invite.mjs --remote --db <D1 の名前> --url <あなたの coven の URL>` を実行してください（[`docs/self-host.ja.md`](docs/self-host.ja.md) 参照）。
+ボタンを使うときの流れ（くわしくは [`docs/self-host.ja.md`](docs/self-host.ja.md#6-deploy-ボタン)）:
+
+1. このリポジトリを clone して `npm run vapid` を実行し、プッシュ通知の鍵（`VAPID_PUBLIC_KEY` と `VAPID_PRIVATE_JWK`）を作ります。ボタンの画面ではこの2つが必須です。秘密鍵はチャットなど、どこにも貼らないでください。
+2. ボタンを押して Cloudflare にログインし、Git アカウントと Project name（Worker の名前）を決めます。同じアカウントに同じ名前の Worker があるときは、別の名前にしてください。D1 と R2 は新しく作り、D1 の名前を控えておきます。
+3. 鍵の2つの欄に、手順1で出た値を貼ります。
+4. デプロイのコマンドが `npm run deploy` になっていることを確かめて、Deploy を押します（これで表も当たります）。
+5. ログに出た URL を開きます。ログインの画面が出れば、正しく動いています。
+6. 手元で `npx wrangler login` してから（ふだん別の Cloudflare アカウントでログインしている場合は、先に `export XDG_CONFIG_HOME=~/.coven-button-config` でログイン先を分けます）、`npx wrangler whoami` でアカウントを確かめ、`node scripts/first-invite.mjs --remote --db <D1 の名前> --url <あなたの coven の URL>` を実行します。出てきたリンクを開いて、主として登録します。
 
 - **セルフホスト**（グループごとに1つ立てるのが基本の形）: [`docs/self-host.ja.md`](docs/self-host.ja.md)
 - **AI をつなぐ**: [`docs/connect-ai.ja.md`](docs/connect-ai.ja.md)

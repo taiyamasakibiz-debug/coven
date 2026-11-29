@@ -197,11 +197,21 @@ Before connecting an AI, please keep these terms and safety points in mind:
 
 ## 6. Deploy button
 
-Once the repository is public, a Cloudflare Deploy button URL will also be available:
+If you want less work in the terminal, you can also deploy from the "Deploy to Cloudflare" button in the README. Making the keys and the first invite link still happen in your terminal.
 
-- Deploy button URL: <https://deploy.workers.cloudflare.com/?url=https://github.com/taiyamasakibiz-debug/coven>
-
-We plan to test and polish the Deploy button flow on a live environment after the repository goes public. For now, we recommend using the **`npm run setup` wizard** above.
+1. **Make the keys first**: Clone this repository and run `npm run vapid` in its folder (no `npm install` needed). It prints the push-notification public key `VAPID_PUBLIC_KEY` and private key `VAPID_PRIVATE_JWK` once. Do not paste the private key into chats, issues, or anywhere else.
+2. **Press the button**: Press "Deploy to Cloudflare" in the README and log in to Cloudflare.
+3. **Git account and project name**: Choose the Git account where the repository will be created ("Create private Git repository" can stay checked). The project name is the Worker's name and becomes part of the URL. If the same Cloudflare account already has a Worker with that name, choose a different name.
+4. **D1 and R2**: Create a new D1 database and a new R2 bucket (the default names are `coven` and `coven-files`). Note the D1 name; you need it later for the invite link. On an account that has never used R2, you may need to add a payment method.
+5. **Paste the keys**: Paste the line starting with `{"kty":"EC",…}` (including `{ }`) into `VAPID_PRIVATE_JWK`, and the line starting with `B` into `VAPID_PUBLIC_KEY`. The form does not let you continue with them empty. Clear your terminal after pasting.
+6. **Deploy**: If fields for the build and deploy commands are shown, check that the deploy command is `npm run deploy`. This command also applies the tables (D1 migrations). If it says `npx wrangler deploy`, change it to `npm run deploy`. When the build log finishes with success, you are done.
+7. **Open the URL**: Open the `https://<name>.<subdomain>.workers.dev` URL from the log. Nobody has signed up yet, so seeing the login screen means it works.
+8. **Create the first invite link**: In a local copy of the repository (a clone of the repository the button created, or the one from step 1), run the following.
+   - If wrangler on your computer is usually logged in to a different Cloudflare account, first keep this login separate with something like `export XDG_CONFIG_HOME=~/.coven-button-config`. It only applies in that terminal, so your usual login is not affected.
+   - Run `npx wrangler login` and log in to the Cloudflare account you deployed with.
+   - Run `npx wrangler whoami` and check that it shows the right account.
+   - Run `node scripts/first-invite.mjs --remote --db <D1 name> --url <your coven URL>`. Without `--db`, the default `coven` is used, so always pass it if the same account has another coven.
+9. **Sign up**: Open the printed `…/#join=…` link (valid for 7 days, one-time use), enter your display name and handle, and sign up as the owner.
 
 ## 7. Cleaning up and security notes
 

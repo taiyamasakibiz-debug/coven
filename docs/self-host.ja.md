@@ -197,11 +197,21 @@ rm -f .coven-setup.json wrangler.selfhost.jsonc
 
 ## 6. Deploy ボタン
 
-リポジトリが公開されたあとは、Cloudflare の Deploy ボタンからも立てられる形を用意しています。
+ターミナルでの作業を減らしたいときは、README の「Deploy to Cloudflare」ボタンからも立てられます。ただし、鍵づくりと最初の招待リンクは手元のターミナルで行います。
 
-- Deploy ボタン URL: <https://deploy.workers.cloudflare.com/?url=https://github.com/taiyamasakibiz-debug/coven>
-
-ただし、このボタン経由の導線はリポジトリ公開後の実検証で仕上げる予定です。現時点では、10段を確実にたどれる **`npm run setup`（ウィザード）でのセットアップをおすすめします**。
+1. **鍵を先に作る**: このリポジトリを clone して、リポジトリのフォルダで `npm run vapid` を実行します（`npm install` は要りません）。プッシュ通知の公開鍵 `VAPID_PUBLIC_KEY` と秘密鍵 `VAPID_PRIVATE_JWK` が1回だけ表示されます。秘密鍵はチャットや Issue などに貼らないでください。
+2. **ボタンを押す**: README の「Deploy to Cloudflare」を押し、Cloudflare にログインします。
+3. **Git アカウントとプロジェクト名**: リポジトリを作る Git アカウントを選びます（「Create private Git repository」はチェックのままで構いません）。Project name は Worker の名前で、URL の一部になります。同じ Cloudflare アカウントにすでに同じ名前の Worker があるときは、別の名前にしてください。
+4. **D1 と R2**: D1 データベースと R2 バケットを新しく作ります（既定の名前は `coven` と `coven-files`）。D1 の名前は、あとで招待リンクを出すときに使うので控えておいてください。R2 をはじめて使うアカウントでは、支払い方法の登録が必要になることがあります。
+5. **鍵を貼る**: `VAPID_PRIVATE_JWK` の欄に `{"kty":"EC",…}` で始まる1行を（`{ }` も含めて）、`VAPID_PUBLIC_KEY` の欄に `B` で始まる1行を貼ります。どちらも空のままでは進めません。貼り終えたら、ターミナルの表示を消してください。
+6. **Deploy**: ビルドやデプロイのコマンドの欄が表示されたら、デプロイのコマンドが `npm run deploy` になっていることを確認します。このコマンドで表（D1 の migrations）も当たります。`npx wrangler deploy` になっている場合は `npm run deploy` に書きかえてください。ビルドのログが最後まで成功になれば完了です。
+7. **URL を開く**: ログに出た `https://<名前>.<サブドメイン>.workers.dev` を開きます。まだ誰も登録していないので、ログインの画面が出れば正しく動いています。
+8. **最初の招待リンクを出す**: 手元のリポジトリのフォルダ（ボタンで作られたリポジトリを clone したものでも、手順1で clone したものでも構いません）で、次を実行します。
+   - ふだん別の Cloudflare アカウントで wrangler にログインしている場合は、先に `export XDG_CONFIG_HOME=~/.coven-button-config` のようにログイン情報の置き場所を分けてください。そのターミナルの中だけで有効なので、いつものログインには影響しません。
+   - `npx wrangler login` で、ボタンでデプロイした Cloudflare アカウントにログインします。
+   - `npx wrangler whoami` で、ログイン先のアカウントが正しいことを確認します。
+   - `node scripts/first-invite.mjs --remote --db <D1 の名前> --url <あなたの coven の URL>` を実行します。`--db` を省くと既定の `coven` になるので、同じアカウントに別の coven があるときは必ず指定してください。
+9. **登録する**: 表示された `…/#join=…` のリンク（7日間・1回だけ有効）を開き、表示名と呼び名を入れて、主として登録します。
 
 ## 7. 片づけ方とセキュリティの注意
 

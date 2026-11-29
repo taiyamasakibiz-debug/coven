@@ -181,3 +181,21 @@ test('リポ直下の wrangler.jsonc は、見本とは別のまま（プレー�
   assert.ok(!/"database_id"/.test(w));
   assert.ok(!/wrangler\.selfhost/.test(w));
 });
+
+test('npm run vapid: 公開鍵（65 バイト）と秘密の JWK を1回だけ出す・ファイルは作らない', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const cwd = mkdtempSync(join(tmpdir(), 'coven-vapid-'));
+  try {
+    const out = execFileSync(process.execPath, [join(repo, 'scripts', 'vapid.mjs')], { cwd, encoding: 'utf8' });
+    const lines = out.split('\n');
+    const pub = lines[lines.findIndex((l) => l.startsWith('VAPID_PUBLIC_KEY')) + 1];
+    const jwk = JSON.parse(lines[lines.findIndex((l) => l.startsWith('VAPID_PRIVATE_JWK')) + 1]);
+    assert.equal(Buffer.from(pub, 'base64url').length, 65);
+    assert.equal(jwk.kty, 'EC');
+    assert.equal(jwk.crv, 'P-256');
+    assert.ok(jwk.d);
+    assert.deepEqual(readdirSync(cwd), []);
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
+});
