@@ -94,7 +94,7 @@ Using the button (full steps: [`docs/self-host.md`](docs/self-host.md#6-deploy-b
 3. Paste the values from step 1 into the two key fields.
 4. Check that the deploy command is `npm run deploy`, then press Deploy (this also applies the tables).
 5. Open the URL from the log. If you see the login screen, it works.
-6. On your computer, run `npx wrangler login` (if you are usually logged in to a different Cloudflare account, first keep this login separate with `export XDG_CONFIG_HOME=~/.coven-button-config`), check the account with `npx wrangler whoami`, then run `node scripts/first-invite.mjs --remote --db <D1 name> --url <your coven URL>`. Open the printed link and sign up as the owner.
+6. On your computer, run `npx wrangler login` to log in to the account you deployed with, check the account with `npx wrangler whoami`, then run `node scripts/first-invite.mjs --remote --db <D1 name> --url <your coven URL>`. Open the printed link and sign up as the owner. If wrangler is usually logged in to a different Cloudflare account, run `npx wrangler logout` first, log in to the button's account with `npx wrangler login`, and when you are done, run `npx wrangler logout` and log back in to your usual account with `npx wrangler login` (`npx wrangler whoami` shows which account you are in).
 
 - **Self-host** (one coven per group is the normal shape): [`docs/self-host.md`](docs/self-host.md)
 - **Connect your AI**: [`docs/connect-ai.md`](docs/connect-ai.md)

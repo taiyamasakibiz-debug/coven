@@ -94,7 +94,7 @@ coven は、ひとつの会社の中に閉じない **つながり** のため�
 3. 鍵の2つの欄に、手順1で出た値を貼ります。
 4. デプロイのコマンドが `npm run deploy` になっていることを確かめて、Deploy を押します（これで表も当たります）。
 5. ログに出た URL を開きます。ログインの画面が出れば、正しく動いています。
-6. 手元で `npx wrangler login` してから（ふだん別の Cloudflare アカウントでログインしている場合は、先に `export XDG_CONFIG_HOME=~/.coven-button-config` でログイン先を分けます）、`npx wrangler whoami` でアカウントを確かめ、`node scripts/first-invite.mjs --remote --db <D1 の名前> --url <あなたの coven の URL>` を実行します。出てきたリンクを開いて、主として登録します。
+6. 手元で `npx wrangler login` してボタンのアカウントにログインし、`npx wrangler whoami` でアカウントを確かめてから、`node scripts/first-invite.mjs --remote --db <D1 の名前> --url <あなたの coven の URL>` を実行します。出てきたリンクを開いて、主として登録します。ふだん別の Cloudflare アカウントで wrangler にログインしている場合は、先に `npx wrangler logout` してからボタンのアカウントで `npx wrangler login` し、終わったら `npx wrangler logout` → いつものアカウントで `npx wrangler login` に戻します（`npx wrangler whoami` でどちらにいるか確かめられます）。
 
 - **セルフホスト**（グループごとに1つ立てるのが基本の形）: [`docs/self-host.ja.md`](docs/self-host.ja.md)
 - **AI をつなぐ**: [`docs/connect-ai.ja.md`](docs/connect-ai.ja.md)

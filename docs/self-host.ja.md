@@ -207,7 +207,7 @@ rm -f .coven-setup.json wrangler.selfhost.jsonc
 6. **Deploy**: ビルドやデプロイのコマンドの欄が表示されたら、デプロイのコマンドが `npm run deploy` になっていることを確認します。このコマンドで表（D1 の migrations）も当たります。`npx wrangler deploy` になっている場合は `npm run deploy` に書きかえてください。ビルドのログが最後まで成功になれば完了です。
 7. **URL を開く**: ログに出た `https://<名前>.<サブドメイン>.workers.dev` を開きます。まだ誰も登録していないので、ログインの画面が出れば正しく動いています。
 8. **最初の招待リンクを出す**: 手元のリポジトリのフォルダ（ボタンで作られたリポジトリを clone したものでも、手順1で clone したものでも構いません）で、次を実行します。
-   - ふだん別の Cloudflare アカウントで wrangler にログインしている場合は、先に `export XDG_CONFIG_HOME=~/.coven-button-config` のようにログイン情報の置き場所を分けてください。そのターミナルの中だけで有効なので、いつものログインには影響しません。
+   - ふだん別の Cloudflare アカウントで wrangler にログインしている場合は、先に `npx wrangler logout` してください。終わったら `npx wrangler logout` → いつものアカウントで `npx wrangler login` に戻します（`npx wrangler whoami` でどちらにいるか確かめられます）。いつものログインにさわりたくない場合は、ボタンのアカウントで API トークンを作り、そのターミナルの中だけで `CLOUDFLARE_API_TOKEN` と `CLOUDFLARE_ACCOUNT_ID` を `export` する方法もあります（wrangler はこちらを優先します。API トークンはどこにも貼らないでください）。この場合、次の `npx wrangler login` は要りません。
    - `npx wrangler login` で、ボタンでデプロイした Cloudflare アカウントにログインします。
    - `npx wrangler whoami` で、ログイン先のアカウントが正しいことを確認します。
    - `node scripts/first-invite.mjs --remote --db <D1 の名前> --url <あなたの coven の URL>` を実行します。`--db` を省くと既定の `coven` になるので、同じアカウントに別の coven があるときは必ず指定してください。
