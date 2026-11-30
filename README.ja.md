@@ -89,7 +89,7 @@ coven は、ひとつの会社の中に閉じない **つながり** のため�
 
 ボタンを使うときの流れ（くわしくは [`docs/self-host.ja.md`](docs/self-host.ja.md#6-deploy-ボタン)）:
 
-1. このリポジトリを clone して `npm run vapid` を実行し、プッシュ通知の鍵（`VAPID_PUBLIC_KEY` と `VAPID_PRIVATE_JWK`）を作ります。ボタンの画面ではこの2つが必須で、そこに2つとも貼ります。秘密鍵は、それ以外のチャットなど、どこにも貼らないでください。
+1. このリポジトリを clone して `npm run vapid` を実行し、プッシュ通知の鍵（`VAPID_PUBLIC_KEY` と `VAPID_PRIVATE_JWK`）を作ります。ボタンの画面ではこの2つが必須で、そこに2つとも貼ります。秘密鍵は、Deploy の画面以外（チャットなど）には、どこにも貼らないでください。
 2. ボタンを押して Cloudflare にログインし、Git アカウントと Project name（Worker の名前）を決めます。同じアカウントに同じ名前の Worker があるときは、別の名前にしてください。D1 と R2 は新しく作り、D1 の名前を控えておきます。
 3. 鍵の2つの欄に、手順1で出た値を貼ります。
 4. デプロイのコマンドが `npm run deploy` になっていることを確かめて、Deploy を押します（これで表も当たります）。
